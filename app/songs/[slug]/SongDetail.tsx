@@ -551,31 +551,6 @@ export default function SongDetail({ publicSong, slug }: SongDetailProps) {
     setSaving(false);
   };
 
-  // Private song still loading
-  if (isPrivateSlug && !authReady) {
-    return (
-      <main id="main-content" tabIndex={-1} className="song-detail-container">
-        <div className="song-detail-loading">Loading...</div>
-      </main>
-    );
-  }
-
-  // Not found
-  if (!song) {
-    return (
-      <main id="main-content" tabIndex={-1} className="song-detail-container">
-        <div className="song-detail-not-found">
-          <h1>Song Not Found</h1>
-          <p>This song may have been removed or the link is incorrect.</p>
-          <Link href="/songs" className="song-detail-back">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
-            Back to Songs
-          </Link>
-        </div>
-      </main>
-    );
-  }
-
   const hasSavedTimingData = savedClips.length > 0 || savedBounds.inPoint != null || savedBounds.outPoint != null;
   const editorDuration = useMemo(() => {
     const furthestPlaced = editClips.length > 0 ? Math.max(...editClips.map((clip) => clip.start)) : 0;
@@ -1003,6 +978,34 @@ export default function SongDetail({ publicSong, slug }: SongDetailProps) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [adjustTimelineZoom, moveManualTarget, nudgeSelectedClip, placeManualTargetClip, removeClip, rippleTrimNextEditToPlayhead, selectedClipId, timingMode]);
+
+  // These gates deliberately sit after every hook: bailing out earlier makes the
+  // hook list change between renders (auth flips ready -> song appears), which
+  // React rejects with "Rendered more hooks than during the previous render."
+  // Private song still loading
+  if (isPrivateSlug && !authReady) {
+    return (
+      <main id="main-content" tabIndex={-1} className="song-detail-container">
+        <div className="song-detail-loading">Loading...</div>
+      </main>
+    );
+  }
+
+  // Not found
+  if (!song) {
+    return (
+      <main id="main-content" tabIndex={-1} className="song-detail-container">
+        <div className="song-detail-not-found">
+          <h1>Song Not Found</h1>
+          <p>This song may have been removed or the link is incorrect.</p>
+          <Link href="/songs" className="song-detail-back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" /></svg>
+            Back to Songs
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main id="main-content" tabIndex={-1} className="song-detail-container">
